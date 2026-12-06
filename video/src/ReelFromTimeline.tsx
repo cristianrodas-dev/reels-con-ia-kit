@@ -130,10 +130,14 @@ const Background: React.FC<{ theme: Theme }> = ({ theme }) => {
   );
 };
 
-/** Barra de progreso arriba, dentro de la zona segura. Da sensación de brevedad. */
-const Progress: React.FC<{ theme: Theme }> = ({ theme }) => {
+/**
+ * Barra de progreso arriba, dentro de la zona segura. Da sensación de brevedad.
+ * Recibe la duración como prop (los frames después de la intro) en vez de leerla
+ * de useVideoConfig(): dentro de un <Sequence> ese valor cambió entre versiones de
+ * Remotion (desde 4.0.547 devuelve el total del video) y la barra no llegaba al final.
+ */
+const Progress: React.FC<{ theme: Theme; durationInFrames: number }> = ({ theme, durationInFrames }) => {
   const frame = useCurrentFrame();
-  const { durationInFrames } = useVideoConfig();
   const w = interpolate(frame, [0, durationInFrames], [0, 100], {
     extrapolateRight: "clamp",
   });
@@ -357,8 +361,8 @@ export const ReelFromTimeline: React.FC<ReelProps> = ({
           ) : (
             <StormIntro fadeStart={intro - 6} fadeEnd={intro + 14} />
           ))}
-        <Sequence from={intro} name="Progreso + marca">
-          <Progress theme={theme} />
+        <Sequence from={intro} durationInFrames={durationInFrames} name="Progreso + marca">
+          <Progress theme={theme} durationInFrames={durationInFrames} />
           {cinematic && <BrandMark name={brandName} />}
         </Sequence>
 
